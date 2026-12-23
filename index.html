@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>مغامرة البطلة الصغيرة ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="hud-pill hearts-pill" id="hearts-display" aria-label="القلوب">❤️❤️❤️❤️❤️</div>
+        <div class="hud-pill stars-pill">⭐ <span id="stars-count">0</span></div>
+      </div>
+      <div class="hud-pill level-pill" id="level-name">الحديقة السحرية</div>
+      <div class="hud-group">
+        <button class="icon-btn" id="char-toggle-btn" title="تغيير شكل الشخصية">🎭</button>
+        <button class="icon-btn" id="sound-btn" title="الصوت">🔊</button>
+        <button class="icon-btn" id="restart-btn" title="إعادة المرحلة">🔄</button>
+      </div>
+    </header>
+
+    <!-- 2D Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 3D Level Container -->
+    <div id="game-3d-container" class="hidden"></div>
+
+    <!-- Start Screen Overlay -->
+    <div id="start-screen" class="overlay">
+      <div class="card start-card">
+        <div class="hero-preview-ring">
+          <img id="preview-img" src="assets/hero.png" alt="البطلة" onerror="this.src='assets/photo.jpg'" />
+        </div>
+        <h1>✨ مغامرة البطلة الصغيرة ✨</h1>
+        <p class="subtitle">استخدمي العصا السحرية 🪄، اجمعي النجوم، وخوضي المغامرة حتى عالم الـ 3D!</p>
+
+        <div class="char-picker">
+          <button class="picker-btn active" data-mode="cartoon" id="pick-cartoon">🎨 شخصية كرتونية</button>
+          <button class="picker-btn" data-mode="photo" id="pick-photo">📸 صورتي الحقيقية</button>
+        </div>
+
+        <div class="level-picker">
+          <button class="lvl-btn active" data-level="0">1️⃣ الحديقة</button>
+          <button class="lvl-btn" data-level="1">2️⃣ الواحة</button>
+          <button class="lvl-btn" data-level="2">3️⃣ الغيوم</button>
+          <button class="lvl-btn lvl-3d" data-level="3">4️⃣ عالم 3D 💎</button>
+        </div>
+
+        <button class="primary-btn" id="play-btn">ابدئي المغامرة! 🚀</button>
+
+        <div class="controls-hint">
+          <span>💻 <b>الكمبيوتر:</b> الأسهم / WASD للحركة • <b>مسافة</b> للقفز • <b>F</b> أو <b>Shift</b> للعصا السحرية 🪄</span>
+          <span>📱 <b>الجوال:</b> استخدمي أزرار الحركة والقفز والعصا السحرية على الشاشة</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete / Victory Overlay -->
+    <div id="win-screen" class="overlay hidden">
+      <div class="card win-card">
+        <div class="trophy" id="win-emoji">🎉</div>
+        <h2 id="win-title">أحسنتِ يا بطلة!</h2>
+        <p id="win-subtitle">لقد أكملتِ المرحلة بنجاح!</p>
+        <div class="win-stats">
+          <span>⭐ النجوم: <b id="win-stars">0</b></span>
+        </div>
+        <button class="primary-btn" id="next-level-btn">المرحلة التالية ➡️</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-screen" class="overlay hidden">
+      <div class="card win-card">
+        <div class="trophy">💫</div>
+        <h2>لا بأس يا بطلة!</h2>
+        <p>حاولي مرة أخرى، أنتِ قادرة على الفوز!</p>
+        <button class="primary-btn" id="retry-btn">إعادة المحاولة 🔄</button>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls" class="hidden">
+      <div class="touch-left-group">
+        <button class="touch-btn dpad-up hidden" id="btn-up" aria-label="أمام">▲</button>
+        <div class="dpad-row">
+          <button class="touch-btn" id="btn-left" aria-label="يسار">◀</button>
+          <button class="touch-btn dpad-down hidden" id="btn-down" aria-label="خلف">▼</button>
+          <button class="touch-btn" id="btn-right" aria-label="يمين">▶</button>
+        </div>
+      </div>
+      <div class="touch-right-group">
+        <button class="touch-btn attack-btn" id="btn-attack" aria-label="العصا السحرية">🪄<small>سحر</small></button>
+        <button class="touch-btn jump-btn" id="btn-jump" aria-label="قفز">⬆<small>قفز</small></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="level3d.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
