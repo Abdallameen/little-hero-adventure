@@ -184,13 +184,17 @@ const sfx = {
 // Note: If you later add real MP3 recordings (baba_voice.mp3 / mama_voice.mp3),
 // set HAS_CUSTOM_VOICE_FILES = true.
 // =========================================================
-const HAS_CUSTOM_VOICE_FILES = false;
+const HAS_CUSTOM_VOICE_FILES = true;
 const voiceAudio = HAS_CUSTOM_VOICE_FILES
   ? {
       baba: new Audio('assets/baba_voice.mp3'),
       mama: new Audio('assets/mama_voice.mp3')
     }
   : null;
+if (voiceAudio) {
+  voiceAudio.baba.preload = 'auto';
+  voiceAudio.mama.preload = 'auto';
+}
 
 function speakArabic(text, role) {
   if (!soundEnabled) return;
