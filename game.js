@@ -180,27 +180,26 @@ const sfx = {
 };
 
 // =========================================================
-// Voice Speech for Baba & Mama (Real MP3 if added, or Arabic TTS)
+// Voice Speech for Baba & Mama (Arabic TTS directly in gesture)
+// Note: If you later add real MP3 recordings (baba_voice.mp3 / mama_voice.mp3),
+// set HAS_CUSTOM_VOICE_FILES = true.
 // =========================================================
-const voiceAudio = {
-  baba: new Audio('assets/baba_voice.mp3'),
-  mama: new Audio('assets/mama_voice.mp3')
-};
-voiceAudio.baba.preload = 'none';
-voiceAudio.mama.preload = 'none';
+const HAS_CUSTOM_VOICE_FILES = false;
+const voiceAudio = HAS_CUSTOM_VOICE_FILES
+  ? {
+      baba: new Audio('assets/baba_voice.mp3'),
+      mama: new Audio('assets/mama_voice.mp3')
+    }
+  : null;
 
 function speakArabic(text, role) {
   if (!soundEnabled) return;
 
-  // 1) Play custom real voice recording if available
-  const audio = voiceAudio[role];
-  if (audio) {
+  if (HAS_CUSTOM_VOICE_FILES && voiceAudio && voiceAudio[role]) {
     try {
-      audio.currentTime = 0;
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => speakWithTTS(text, role));
-      }
+      voiceAudio[role].currentTime = 0;
+      const p = voiceAudio[role].play();
+      if (p && typeof p.catch === 'function') p.catch(() => speakWithTTS(text, role));
       return;
     } catch (_) {}
   }
@@ -208,9 +207,23 @@ function speakArabic(text, role) {
   speakWithTTS(text, role);
 }
 
-function speakWithTTS(text, role) {
+function unlockSpeech() {
   if (!('speechSynthesis' in window)) return;
   try {
+    window.speechSynthesis.getVoices();
+    const silent = new SpeechSynthesisUtterance('');
+    silent.volume = 0;
+    window.speechSynthesis.speak(silent);
+  } catch (_) {}
+}
+
+function speakWithTTS(text, role) {
+  if (!('speechSynthesis' in window)) {
+    showToast('⚠️ المتصفح لا يدعم نطق الصوت تلقائياً', 2500);
+    return;
+  }
+  try {
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'ar-SA';
@@ -220,14 +233,12 @@ function speakWithTTS(text, role) {
     const arVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ar'));
 
     if (role === 'baba') {
-      // Pick male Arabic voice if available, otherwise deeper pitch
       const maleVoice = arVoices.find((v) => /maged|naayf|hamza|tariq|omar|hamed|male|ar-sa/i.test(v.name));
       if (maleVoice) utter.voice = maleVoice;
       else if (arVoices[0]) utter.voice = arVoices[0];
       utter.pitch = 0.78;
       utter.rate = 0.92;
     } else {
-      // Pick female Arabic voice if available, otherwise warm higher pitch
       const femaleVoice = arVoices.find((v) => /laila|salma|zariyah|hoda|amina|mariam|female|ar-eg/i.test(v.name));
       if (femaleVoice) utter.voice = femaleVoice;
       else if (arVoices[0]) utter.voice = arVoices[0];
@@ -239,7 +250,7 @@ function speakWithTTS(text, role) {
   } catch (_) {}
 }
 
-// Preload browser voices early on mobile/desktop
+// Preload browser voices early
 if ('speechSynthesis' in window) {
   window.speechSynthesis.getVoices();
   window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
@@ -1293,6 +1304,7 @@ restartBtn.addEventListener('click', () => {
 playBtn.addEventListener('click', () => {
   playBtn.blur();
   initAudio();
+  unlockSpeech();
   startScreen.classList.add('hidden');
   hudEl.classList.remove('hidden');
   touchControls.classList.remove('hidden');
@@ -1303,6 +1315,7 @@ playBtn.addEventListener('click', () => {
 continueBtn.addEventListener('click', () => {
   continueBtn.blur();
   initAudio();
+  unlockSpeech();
   totalStars = saveData.bestStars;
   startScreen.classList.add('hidden');
   hudEl.classList.remove('hidden');
