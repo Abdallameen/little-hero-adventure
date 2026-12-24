@@ -20,11 +20,23 @@
       </div>
       <div class="hud-pill level-pill" id="level-name">الحديقة السحرية</div>
       <div class="hud-group">
+        <button class="icon-btn hidden" id="switch-char-btn" title="تبديل الشخصية (Q)">👧🔄</button>
         <button class="icon-btn" id="char-toggle-btn" title="تغيير شكل الشخصية">🎭</button>
         <button class="icon-btn" id="sound-btn" title="الصوت">🔊</button>
         <button class="icon-btn" id="restart-btn" title="إعادة المرحلة">🔄</button>
       </div>
     </header>
+
+    <!-- Boss Health Bar (Level 6) -->
+    <div id="boss-hud" class="hidden">
+      <div class="boss-label">🐉 الوحش العملاق</div>
+      <div class="boss-bar-bg">
+        <div class="boss-bar-fill" id="boss-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Story Toast Banner -->
+    <div id="story-toast" class="hidden"></div>
 
     <!-- 2D Game Canvas -->
     <canvas id="game-canvas"></canvas>
@@ -51,13 +63,15 @@
           <button class="lvl-btn" data-level="1">2️⃣ الواحة</button>
           <button class="lvl-btn" data-level="2">3️⃣ الغيوم</button>
           <button class="lvl-btn lvl-3d" data-level="3">4️⃣ عالم 3D 💎</button>
+          <button class="lvl-btn lvl-aisha" data-level="4">5️⃣ لقاء عائشة 👧🦋</button>
+          <button class="lvl-btn lvl-boss" data-level="5">6️⃣ الوحش العملاق 🐉</button>
         </div>
 
         <button class="primary-btn" id="play-btn">ابدئي المغامرة! 🚀</button>
 
         <div class="controls-hint">
-          <span>💻 <b>الكمبيوتر:</b> الأسهم / WASD للحركة • <b>مسافة</b> للقفز • <b>F</b> أو <b>Shift</b> للعصا السحرية 🪄</span>
-          <span>📱 <b>الجوال:</b> استخدمي أزرار الحركة والقفز والعصا السحرية على الشاشة</span>
+          <span>💻 <b>الكمبيوتر:</b> الأسهم/WASD • <b>مسافة</b> للقفز • <b>F</b> للعصا 🪄 • <b>Q</b> لتبديل الشخصية 👧</span>
+          <span>📱 <b>الجوال:</b> استخدمي أزرار الحركة والقفز والسحر والتبديل على الشاشة</span>
         </div>
       </div>
     </div>
@@ -96,6 +110,7 @@
         </div>
       </div>
       <div class="touch-right-group">
+        <button class="touch-btn switch-btn hidden" id="btn-switch" aria-label="تبديل الشخصية">🔄<small>تبديل</small></button>
         <button class="touch-btn attack-btn" id="btn-attack" aria-label="العصا السحرية">🪄<small>سحر</small></button>
         <button class="touch-btn jump-btn" id="btn-jump" aria-label="قفز">⬆<small>قفز</small></button>
       </div>

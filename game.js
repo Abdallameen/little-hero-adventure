@@ -8,6 +8,11 @@ const ctx = canvas.getContext('2d');
 const container3d = document.getElementById('game-3d-container');
 const btnUp = document.getElementById('btn-up');
 const btnDown = document.getElementById('btn-down');
+const btnSwitch = document.getElementById('btn-switch');
+const switchCharBtn = document.getElementById('switch-char-btn');
+const bossHud = document.getElementById('boss-hud');
+const bossBarFill = document.getElementById('boss-bar-fill');
+const storyToast = document.getElementById('story-toast');
 
 // UI Elements
 const hudEl = document.getElementById('hud');
@@ -98,6 +103,10 @@ const sprites = {
   cartoonRun2: null,
   cartoonJump: null,
   photo: null,
+  aisha: null,
+  aishaRun1: null,
+  aishaRun2: null,
+  aishaJump: null,
   mode: 'cartoon' // 'cartoon' or 'photo'
 };
 
@@ -259,6 +268,27 @@ function loadSprites() {
     }
   };
   photoImg.src = 'assets/photo.jpg';
+
+  const aishaImg = new Image();
+  aishaImg.onload = () => {
+    const clean = processSprite(aishaImg, 'cartoon');
+    const anim = synthesizeAnimFrames(clean);
+    sprites.aisha = anim.idle;
+    sprites.aishaRun1 = anim.run1;
+    sprites.aishaRun2 = anim.run2;
+    sprites.aishaJump = anim.jump;
+  };
+  aishaImg.src = 'assets/aisha.png';
+}
+
+function getAishaFrames() {
+  const idle = sprites.aisha || sprites.cartoon || sprites.photo;
+  return {
+    idle,
+    run1: sprites.aishaRun1 || idle,
+    run2: sprites.aishaRun2 || idle,
+    jump: sprites.aishaJump || idle
+  };
 }
 
 function getHeroFrames() {
@@ -429,6 +459,97 @@ const LEVELS = [
       { x: 2800, y: GROUND_Y - 36, minX: 2690, maxX: 2940, speed: 2.2, color: '#8b5cf6' }
     ],
     goalX: 3560
+  },
+  // Level 4 (index 3) is 3D in level3d.js, placeholder here so indices align!
+  null,
+  // Level 5 (index 4): Longer Enchanted Forest — Meet Little Sister Aisha!
+  {
+    name: 'غابة الفراشات — لقاء عائشة 🦋👧',
+    skyTop: '#f472b6',
+    skyBottom: '#fef3c7',
+    hillColor1: '#34d399',
+    hillColor2: '#10b981',
+    groundTop: '#22c55e',
+    groundBody: '#78350f',
+    length: 5400,
+    theme: 'garden',
+    aishaMeetX: 1850,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 900, h: 160 },
+      { x: 340, y: 350, w: 150, h: 24 },
+      { x: 600, y: 270, w: 150, h: 24 },
+      { x: 1020, y: 380, w: 170, h: 24, moveX: 100, speed: 1.5 },
+      { x: 1320, y: GROUND_Y, w: 850, h: 160 },
+      { x: 1520, y: 340, w: 150, h: 24 },
+      { x: 2290, y: 370, w: 170, h: 24, moveY: 60, speed: 1.6 },
+      { x: 2580, y: GROUND_Y, w: 720, h: 160 },
+      { x: 2760, y: 330, w: 150, h: 24 },
+      { x: 3000, y: 250, w: 160, h: 24 },
+      { x: 3420, y: 380, w: 180, h: 24, moveX: 110, speed: 1.7 },
+      { x: 3760, y: GROUND_Y, w: 760, h: 160 },
+      { x: 3960, y: 330, w: 150, h: 24 },
+      { x: 4220, y: 250, w: 150, h: 24 },
+      { x: 4640, y: GROUND_Y, w: 800, h: 160 }
+    ],
+    bouncers: [
+      { x: 820, y: GROUND_Y - 28 },
+      { x: 2080, y: GROUND_Y - 28 },
+      { x: 3200, y: GROUND_Y - 28 },
+      { x: 4440, y: GROUND_Y - 28 }
+    ],
+    stars: [
+      { x: 250, y: 400 }, { x: 400, y: 300 }, { x: 660, y: 220 },
+      { x: 1100, y: 310 }, { x: 1450, y: 400 }, { x: 1590, y: 290 },
+      { x: 1960, y: 390 }, { x: 2360, y: 260 }, { x: 2680, y: 400 },
+      { x: 2820, y: 280 }, { x: 3070, y: 200 }, { x: 3500, y: 310 },
+      { x: 3880, y: 400 }, { x: 4020, y: 280 }, { x: 4280, y: 200 },
+      { x: 4780, y: 400 }, { x: 4860, y: 360 }, { x: 4940, y: 400 }
+    ],
+    hearts: [
+      { x: 1600, y: 280 },
+      { x: 3080, y: 190 },
+      { x: 4290, y: 190 }
+    ],
+    enemies: [
+      { x: 520, y: GROUND_Y - 36, minX: 380, maxX: 780, speed: 1.6, color: '#ff6b9d' },
+      { x: 1550, y: GROUND_Y - 36, minX: 1360, maxX: 1720, speed: 1.7, color: '#a855f7' },
+      { x: 2850, y: GROUND_Y - 36, minX: 2620, maxX: 3120, speed: 1.9, color: '#ec4899' },
+      { x: 4050, y: GROUND_Y - 36, minX: 3800, maxX: 4380, speed: 2.0, color: '#ef4444' },
+      { x: 4850, y: GROUND_Y - 36, minX: 4680, maxX: 5060, speed: 2.0, color: '#8b5cf6' }
+    ],
+    goalX: 5220
+  },
+  // Level 6 (index 5): Giant Boss Battle with Both Sisters!
+  {
+    name: 'معركة الوحش العملاق 🐉🔥',
+    skyTop: '#312e81',
+    skyBottom: '#7e22ce',
+    hillColor1: '#581c87',
+    hillColor2: '#3b0764',
+    groundTop: '#c084fc',
+    groundBody: '#4c1d95',
+    length: 1200,
+    theme: 'boss',
+    isBossLevel: true,
+    platforms: [
+      { x: 0, y: GROUND_Y, w: 1200, h: 160 },
+      { x: 180, y: 340, w: 170, h: 24 },
+      { x: 510, y: 270, w: 180, h: 24 },
+      { x: 850, y: 340, w: 170, h: 24 }
+    ],
+    bouncers: [
+      { x: 80, y: GROUND_Y - 28 },
+      { x: 1060, y: GROUND_Y - 28 }
+    ],
+    stars: [
+      { x: 260, y: 290 }, { x: 600, y: 220 }, { x: 930, y: 290 }
+    ],
+    hearts: [
+      { x: 260, y: 290 },
+      { x: 930, y: 290 }
+    ],
+    enemies: [],
+    goalX: 99999
   }
 ];
 
@@ -445,6 +566,42 @@ let timeSec = 0;
 let is3DMode = false;
 let projectiles2D = [];
 let shootCooldown2D = 0;
+
+// Duo Sisters & Boss State
+let activeChar = 'hero'; // 'hero' | 'aisha'
+let companionJoined = false;
+let aishaWaiting = null;
+let leaderTrail = [];
+const companion = { x: 40, y: 340, facing: 1, onGround: true, walkAnim: 0 };
+let boss = null;
+let bossProjectiles = [];
+let toastTimer = null;
+
+function showToast(msg, durationMs = 4500) {
+  storyToast.textContent = msg;
+  storyToast.classList.remove('hidden');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => storyToast.classList.add('hidden'), durationMs);
+}
+
+function updateSwitchUI() {
+  const show = companionJoined && !is3DMode;
+  switchCharBtn.classList.toggle('hidden', !show);
+  btnSwitch.classList.toggle('hidden', !show);
+}
+
+function switchActiveCharacter() {
+  if (!companionJoined || is3DMode || gameState !== 'playing') return;
+  activeChar = activeChar === 'hero' ? 'aisha' : 'hero';
+  const oldX = player.x, oldY = player.y;
+  player.x = companion.x;
+  player.y = companion.y;
+  companion.x = oldX;
+  companion.y = oldY;
+  sfx.heart();
+  spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f472b6', 14, 4);
+  showToast(activeChar === 'aisha' ? '👧 أنتِ الآن تلعبين بعائشة الصغيرة! 💖' : '✨ أنتِ الآن تلعبين بالبطلة الكبرى! 🪄', 2000);
+}
 
 let levelData = null;
 let platforms = [];
@@ -551,7 +708,7 @@ function loadLevel(idx) {
     return;
   }
 
-  // 2D Levels (0, 1, 2)
+  // 2D Levels (0, 1, 2, 4, 5)
   is3DMode = false;
   if (window.Level3D) window.Level3D.stop();
   container3d.classList.add('hidden');
@@ -561,6 +718,42 @@ function loadLevel(idx) {
 
   const tpl = LEVELS[idx];
   levelData = tpl;
+
+  // Duo & Boss setup
+  activeChar = 'hero';
+  leaderTrail = [];
+  bossProjectiles = [];
+  boss = null;
+  bossHud.classList.add('hidden');
+
+  if (tpl.aishaMeetX) {
+    companionJoined = false;
+    aishaWaiting = { x: tpl.aishaMeetX, y: GROUND_Y - 64 };
+  } else if (tpl.isBossLevel) {
+    companionJoined = true;
+    aishaWaiting = null;
+    boss = {
+      x: 920,
+      y: GROUND_Y - 120,
+      w: 115,
+      h: 120,
+      vx: -2.2,
+      vy: 0,
+      hp: 20,
+      maxHp: 20,
+      shootTimer: 1.8,
+      jumpTimer: 2.5,
+      flashTimer: 0,
+      alive: true
+    };
+    bossHud.classList.remove('hidden');
+    bossBarFill.style.width = '100%';
+    showToast('🐉 الوحش العملاق! اضرباه بالعصا السحرية معاً أو اقفزا فوق رأسه!', 4500);
+  } else {
+    companionJoined = false;
+    aishaWaiting = null;
+  }
+  updateSwitchUI();
 
   platforms = tpl.platforms.map(p => ({
     ...p,
@@ -583,6 +776,8 @@ function loadLevel(idx) {
 
   player.x = 80;
   player.y = GROUND_Y - player.h - 10;
+  companion.x = 26;
+  companion.y = player.y;
   player.vx = 0;
   player.vy = 0;
   player.facing = 1;
@@ -644,8 +839,13 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
   }
   if (['KeyF', 'KeyX', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) {
+    if (e.code === 'Enter') e.preventDefault();
     if (!keys.attack) attackPressedThisFrame = true;
     keys.attack = true;
+  }
+  if (['KeyQ', 'Tab'].includes(e.code)) {
+    e.preventDefault();
+    switchActiveCharacter();
   }
 });
 
@@ -702,6 +902,11 @@ bindTouchButton(
   },
   () => (keys.attack = false)
 );
+bindTouchButton('btn-switch', () => switchActiveCharacter(), () => {});
+switchCharBtn.addEventListener('click', () => {
+  switchCharBtn.blur();
+  switchActiveCharacter();
+});
 
 // Level picker on start screen
 document.querySelectorAll('.lvl-btn').forEach((btn) => {
@@ -741,6 +946,7 @@ restartBtn.addEventListener('click', () => {
 });
 
 playBtn.addEventListener('click', () => {
+  playBtn.blur();
   initAudio();
   startScreen.classList.add('hidden');
   hudEl.classList.remove('hidden');
@@ -750,8 +956,9 @@ playBtn.addEventListener('click', () => {
 });
 
 nextLevelBtn.addEventListener('click', () => {
+  nextLevelBtn.blur();
   winScreen.classList.add('hidden');
-  if (currentLevelIdx + 1 < 4) {
+  if (currentLevelIdx + 1 < 6) {
     loadLevel(currentLevelIdx + 1);
   } else {
     loadLevel(0);
@@ -782,10 +989,11 @@ function update(dt) {
     projectiles2D.push({
       x: px,
       y: py,
-      vx: player.facing * 11.5,
-      life: 1.4
+      vx: player.facing * 12,
+      life: 1.5,
+      type: activeChar === 'aisha' ? 'heart' : 'star'
     });
-    spawnParticles(px, py, '#ffd166', 8, 3);
+    spawnParticles(px, py, activeChar === 'aisha' ? '#ff4d6d' : '#ffd166', 8, 3);
   }
   attackPressedThisFrame = false;
 
@@ -797,8 +1005,8 @@ function update(dt) {
     if (p.moveY) p.y = p.baseY + Math.sin(timeSec * p.speed) * p.moveY;
   }
 
-  // Horizontal movement
-  const moveSpeed = 5.4;
+  // Horizontal movement (Aisha is slightly faster!)
+  const moveSpeed = activeChar === 'aisha' ? 6.0 : 5.4;
   if (keys.left) {
     player.vx = -moveSpeed;
     player.facing = -1;
@@ -973,6 +1181,101 @@ function update(dt) {
   const targetCam = player.x - viewW * 0.35;
   cameraX += (Math.max(0, Math.min(levelData.length - viewW, targetCam)) - cameraX) * 0.1;
 
+  // Meet Aisha in Level 5!
+  if (aishaWaiting && !companionJoined) {
+    if (Math.abs(player.x - aishaWaiting.x) < 70 && Math.abs(player.y - aishaWaiting.y) < 90) {
+      companionJoined = true;
+      companion.x = aishaWaiting.x;
+      companion.y = aishaWaiting.y;
+      aishaWaiting = null;
+      updateSwitchUI();
+      sfx.win();
+      spawnParticles(companion.x + 24, companion.y + 30, '#ff6b9d', 28, 6);
+      spawnParticles(companion.x + 24, companion.y + 30, '#ffd166', 24, 6);
+      showToast('🎉 وجدتِ أختك الصغيرة عائشة! الآن أنتما فريق واحد — اضغطي Q أو زر 🔄 للتبديل بينكما!', 5500);
+    }
+  }
+
+  // Companion follows smoothly behind the leader
+  if (companionJoined) {
+    leaderTrail.push({
+      x: player.x,
+      y: player.y,
+      facing: player.facing,
+      onGround: player.onGround,
+      walkAnim: player.walkAnim
+    });
+    if (leaderTrail.length > 18) {
+      const target = leaderTrail.shift();
+      companion.x += (target.x - player.facing * 48 - companion.x) * 0.22;
+      companion.y += (target.y - companion.y) * 0.25;
+      companion.facing = target.facing;
+      companion.onGround = target.onGround;
+      companion.walkAnim = target.walkAnim;
+    }
+  }
+
+  // Boss Battle Logic (Level 6)
+  if (boss && boss.alive) {
+    if (boss.flashTimer > 0) boss.flashTimer -= dt;
+    boss.x += boss.vx;
+    if (boss.x < 120) boss.vx = Math.abs(boss.vx);
+    if (boss.x + boss.w > levelData.length - 120) boss.vx = -Math.abs(boss.vx);
+
+    boss.jumpTimer -= dt;
+    if (boss.jumpTimer <= 0 && boss.y + boss.h >= GROUND_Y - 2) {
+      boss.vy = -12.5;
+      boss.jumpTimer = 2.6 + Math.random() * 1.4;
+    }
+    boss.vy += 0.55;
+    boss.y += boss.vy;
+    if (boss.y + boss.h > GROUND_Y) {
+      boss.y = GROUND_Y - boss.h;
+      boss.vy = 0;
+    }
+
+    boss.shootTimer -= dt;
+    if (boss.shootTimer <= 0) {
+      boss.shootTimer = 2.1;
+      const dir = player.x < boss.x ? -1 : 1;
+      bossProjectiles.push({
+        x: boss.x + boss.w / 2,
+        y: boss.y + boss.h * 0.65,
+        vx: dir * 5.2,
+        life: 3.5
+      });
+    }
+
+    const bOverlap =
+      player.x + player.w - 8 > boss.x &&
+      player.x + 8 < boss.x + boss.w &&
+      player.y + player.h > boss.y &&
+      player.y < boss.y + boss.h;
+    if (bOverlap) {
+      if (player.vy > 0 && player.y + player.h - player.vy <= boss.y + 30) {
+        player.vy = -13;
+        damageBoss(2);
+      } else if (player.invulnTimer <= 0) {
+        hurtPlayer();
+      }
+    }
+
+    for (let i = bossProjectiles.length - 1; i >= 0; i--) {
+      const bp = bossProjectiles[i];
+      bp.x += bp.vx;
+      bp.life -= dt;
+      if (
+        player.invulnTimer <= 0 &&
+        Math.hypot(bp.x - (player.x + player.w / 2), bp.y - (player.y + player.h / 2)) < 32
+      ) {
+        hurtPlayer();
+        bossProjectiles.splice(i, 1);
+        continue;
+      }
+      if (bp.life <= 0) bossProjectiles.splice(i, 1);
+    }
+  }
+
   // Update 2D Magic Projectiles
   for (let i = projectiles2D.length - 1; i >= 0; i--) {
     const pr = projectiles2D[i];
@@ -981,7 +1284,7 @@ function update(dt) {
     let hit = false;
     for (const e of enemies) {
       if (!e.alive) continue;
-      if (Math.hypot(pr.x - (e.x + e.w / 2), pr.y - (e.y + e.h / 2)) < 32) {
+      if (Math.hypot(pr.x - (e.x + e.w / 2), pr.y - (e.y + e.h / 2)) < 34) {
         e.alive = false;
         hit = true;
         totalStars += 2;
@@ -989,6 +1292,17 @@ function update(dt) {
         sfx.stomp();
         spawnParticles(e.x + e.w / 2, e.y + e.h / 2, e.color, 18, 5);
         break;
+      }
+    }
+    if (!hit && boss && boss.alive) {
+      if (
+        pr.x > boss.x &&
+        pr.x < boss.x + boss.w &&
+        pr.y > boss.y &&
+        pr.y < boss.y + boss.h
+      ) {
+        hit = true;
+        damageBoss(1);
       }
     }
     if (hit || pr.life <= 0) projectiles2D.splice(i, 1);
@@ -1019,19 +1333,51 @@ function hurtPlayer() {
   }
 }
 
+function damageBoss(amount) {
+  if (!boss || !boss.alive) return;
+  boss.hp = Math.max(0, boss.hp - amount);
+  boss.flashTimer = 0.25;
+  bossBarFill.style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+  sfx.stomp();
+  spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#ffd166', 18, 5);
+  if (boss.hp <= 0) {
+    boss.alive = false;
+    bossHud.classList.add('hidden');
+    totalStars += 25;
+    updateHUD();
+    spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#ff6b9d', 40, 8);
+    spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#38bdf8', 40, 8);
+    setTimeout(() => winLevel(), 600);
+  }
+}
+
 function winLevel() {
   gameState = 'win';
   sfx.win();
-  const isFinal = currentLevelIdx === 3;
-  document.getElementById('win-emoji').textContent = isFinal ? '👑' : '🎉';
-  document.getElementById('win-title').textContent = isFinal ? 'أنتِ بطلة عالم الـ 3D! 👑💎' : 'أحسنتِ يا بطلة! 🌟';
+  const isFinal = currentLevelIdx === 5;
+  document.getElementById('win-emoji').textContent = isFinal ? '👑👧👧' : '🎉';
+  document.getElementById('win-title').textContent = isFinal
+    ? 'هزمتما الوحش العملاق معاً! 👑✨'
+    : 'أحسنتِ يا بطلة! 🌟';
   document.getElementById('win-subtitle').textContent = isFinal
-    ? 'لقد وصلتِ إلى قصر الكريستال وأنهيتِ كل المراحل بنجاح!'
+    ? 'أحسنتما يا بطلتين! لقد أنقذتما المملكة معاً مع أختك الصغيرة عائشة!'
     : currentLevelIdx === 2
     ? 'استعدي الآن للمرحلة الرابعة ثلاثية الأبعاد 3D! 💎'
+    : currentLevelIdx === 3
+    ? 'المرحلة القادمة: غابة الفراشات حيث ستقابلين أختك الصغيرة عائشة! 👧🦋'
+    : currentLevelIdx === 4
+    ? 'استعدا الآن معاً لمعركة الوحش العملاق! 🐉🔥'
     : `لقد أكملتِ ${levelData.name} بنجاح!`;
   document.getElementById('win-stars').textContent = totalStars;
-  nextLevelBtn.textContent = isFinal ? 'العب مرة أخرى 🔄' : currentLevelIdx === 2 ? 'ادخلي عالم الـ 3D 💎➡️' : 'المرحلة التالية ➡️';
+  nextLevelBtn.textContent = isFinal
+    ? 'العب مرة أخرى 🔄'
+    : currentLevelIdx === 2
+    ? 'ادخلي عالم الـ 3D 💎➡️'
+    : currentLevelIdx === 3
+    ? 'اذهبي للقاء عائشة 👧🦋➡️'
+    : currentLevelIdx === 4
+    ? 'معركة الوحش العملاق 🐉➡️'
+    : 'المرحلة التالية ➡️';
   winScreen.classList.remove('hidden');
 }
 
@@ -1115,33 +1461,54 @@ function draw() {
     drawSlime(e);
   }
 
-  // Player (The Daughter!)
+  // Waiting Aisha in Level 5
+  if (aishaWaiting && !companionJoined) {
+    drawWaitingAisha(aishaWaiting.x, aishaWaiting.y);
+  }
+
+  // Boss (Level 6)
+  if (boss && boss.alive) {
+    drawBoss(boss);
+  }
+  for (const bp of bossProjectiles) {
+    ctx.fillStyle = '#c026d3';
+    ctx.beginPath();
+    ctx.arc(bp.x, bp.y, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f5d0fe';
+    ctx.beginPath();
+    ctx.arc(bp.x, bp.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Companion Sister (walks behind leader!)
+  if (companionJoined) {
+    drawSister(
+      activeChar === 'hero' ? 'aisha' : 'hero',
+      companion.x,
+      companion.y,
+      companion.facing,
+      companion.onGround,
+      companion.walkAnim,
+      1,
+      1,
+      false
+    );
+  }
+
+  // Active Player Sister
   drawPlayer();
 
   // Magic Projectiles
   for (const pr of projectiles2D) {
-    drawStar(pr.x, pr.y, 13, '#38bdf8', '#ffffff');
-  }
-
-  // Update 2D Magic Projectiles
-  for (let i = projectiles2D.length - 1; i >= 0; i--) {
-    const pr = projectiles2D[i];
-    pr.x += pr.vx;
-    pr.life -= dt;
-    let hit = false;
-    for (const e of enemies) {
-      if (!e.alive) continue;
-      if (Math.hypot(pr.x - (e.x + e.w / 2), pr.y - (e.y + e.h / 2)) < 32) {
-        e.alive = false;
-        hit = true;
-        totalStars += 2;
-        updateHUD();
-        sfx.stomp();
-        spawnParticles(e.x + e.w / 2, e.y + e.h / 2, e.color, 18, 5);
-        break;
-      }
+    if (pr.type === 'heart') {
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('💖', pr.x, pr.y);
+    } else {
+      drawStar(pr.x, pr.y, 13, '#38bdf8', '#ffffff');
     }
-    if (hit || pr.life <= 0) projectiles2D.splice(i, 1);
   }
 
   // Particles
@@ -1320,60 +1687,124 @@ function drawGoal(x, groundY, theme) {
   ctx.restore();
 }
 
-function drawPlayer() {
-  if (player.invulnTimer > 0 && Math.floor(timeSec * 14) % 2 === 0) return;
+function drawWaitingAisha(x, y) {
+  const frames = getAishaFrames();
+  const bob = Math.sin(timeSec * 4) * 5;
+  ctx.save();
+  ctx.translate(x + 24, y + 64 + bob);
+  ctx.fillStyle = 'rgba(244, 114, 182, 0.25)';
+  ctx.beginPath();
+  ctx.arc(0, -32, 42, 0, Math.PI * 2);
+  ctx.fill();
+  if (frames.idle) {
+    const aspect = frames.idle.width / frames.idle.height;
+    const drawH = 66;
+    const drawW = drawH * aspect;
+    ctx.drawImage(frames.idle, -drawW / 2, -drawH, drawW, drawH);
+  }
+  ctx.font = 'bold 18px Cairo, sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#be185d';
+  ctx.lineWidth = 4;
+  ctx.textAlign = 'center';
+  ctx.strokeText('💖 عائشة 💖', 0, -76);
+  ctx.fillText('💖 عائشة 💖', 0, -76);
+  ctx.restore();
+}
 
-  const frames = getHeroFrames();
-  const isMoving = Math.abs(player.vx) > 0.5 && player.onGround;
+function drawBoss(b) {
+  ctx.save();
+  ctx.translate(b.x + b.w / 2, b.y + b.h);
+  const squish = Math.sin(timeSec * 6) * 5;
+  ctx.fillStyle = b.flashTimer > 0 ? '#ffffff' : '#7c3aed';
+  ctx.beginPath();
+  ctx.ellipse(0, -b.h / 2 + squish * 0.5, b.w / 2 + squish, b.h / 2 - squish * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath();
+  ctx.moveTo(-30, -b.h + 10);
+  ctx.lineTo(-22, -b.h - 18);
+  ctx.lineTo(-6, -b.h + 2);
+  ctx.lineTo(0, -b.h - 24);
+  ctx.lineTo(6, -b.h + 2);
+  ctx.lineTo(22, -b.h - 18);
+  ctx.lineTo(30, -b.h + 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(-22, -b.h * 0.58, 14, 0, Math.PI * 2);
+  ctx.arc(22, -b.h * 0.58, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(-22, -b.h * 0.58, 6, 0, Math.PI * 2);
+  ctx.arc(22, -b.h * 0.58, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSister(who, x, y, facing, onGround, walkAnim, scaleX, scaleY, isLeader) {
+  const frames = who === 'aisha' ? getAishaFrames() : getHeroFrames();
+  const isMoving = Math.abs(player.vx) > 0.5 && onGround;
 
   let sprite = frames.idle;
-  if (!player.onGround) {
+  if (!onGround) {
     sprite = frames.jump;
   } else if (isMoving) {
-    const step = Math.floor(player.walkAnim * 0.9) % 4;
+    const step = Math.floor(walkAnim * 0.9) % 4;
     sprite = step === 0 ? frames.run1 : step === 2 ? frames.run2 : frames.idle;
   }
 
-  const cx = player.x + player.w / 2;
-  const cy = player.y + player.h;
+  const cx = x + player.w / 2;
+  const cy = y + player.h;
 
   ctx.save();
   ctx.translate(cx, cy);
 
-  // Subtle breathing when idle, light bounce when running
-  const breathe = !isMoving && player.onGround ? Math.sin(timeSec * 4) * 0.025 : 0;
-  const bob = isMoving ? Math.abs(Math.sin(player.walkAnim)) * -4 : 0;
+  const breathe = !isMoving && onGround ? Math.sin(timeSec * 4) * 0.025 : 0;
+  const bob = isMoving ? Math.abs(Math.sin(walkAnim)) * -4 : 0;
 
   ctx.translate(0, bob);
-  ctx.scale(player.facing * player.scaleX, player.scaleY + breathe);
+  ctx.scale(facing * scaleX, scaleY + breathe);
 
   if (sprite) {
     const aspect = sprite.width / sprite.height;
-    const drawH = player.h + 10;
+    const drawH = who === 'aisha' ? 68 : player.h + 10;
     const drawW = drawH * aspect;
     ctx.drawImage(sprite, -drawW / 2, -drawH, drawW, drawH);
-  } else {
-    // Fallback cute character while loading
-    ctx.fillStyle = '#ff6b9d';
-    ctx.beginPath();
-    ctx.roundRect(-22, -74, 44, 74, 16);
-    ctx.fill();
   }
 
-  // Cute Magic Star Wand in hand!
-  ctx.save();
-  ctx.translate(18, -38);
-  ctx.rotate(shootCooldown2D > 0.1 ? 0.5 : -0.25);
-  ctx.strokeStyle = '#f59e0b';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(0, 14);
-  ctx.lineTo(14, -14);
-  ctx.stroke();
-  drawStar(16, -18, 9, '#ff6b9d', '#ffd166');
-  ctx.restore();
+  if (isLeader) {
+    ctx.save();
+    ctx.translate(16, who === 'aisha' ? -30 : -38);
+    ctx.rotate(shootCooldown2D > 0.1 ? 0.5 : -0.25);
+    ctx.strokeStyle = who === 'aisha' ? '#ec4899' : '#f59e0b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 12);
+    ctx.lineTo(12, -12);
+    ctx.stroke();
+    drawStar(14, -16, 8, who === 'aisha' ? '#f472b6' : '#ff6b9d', '#ffd166');
+    ctx.restore();
+  }
 
   ctx.restore();
+}
+
+function drawPlayer() {
+  if (player.invulnTimer > 0 && Math.floor(timeSec * 14) % 2 === 0) return;
+  drawSister(
+    activeChar,
+    player.x,
+    player.y,
+    player.facing,
+    player.onGround,
+    player.walkAnim,
+    player.scaleX,
+    player.scaleY,
+    true
+  );
 }
 
 // =========================================================
