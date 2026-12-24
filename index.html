@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>مغامرة البطلة الصغيرة ✨</title>
+  <title>مغامرة سارة وعائشة ✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet" />
@@ -17,8 +17,26 @@
       <div class="hud-group">
         <div class="hud-pill hearts-pill" id="hearts-display" aria-label="القلوب">❤️❤️❤️❤️❤️</div>
         <div class="hud-pill stars-pill">⭐ <span id="stars-count">0</span></div>
+
+        <!-- Assist Cooldown Icons (Baba & Mama) -->
+        <div class="assist-hud">
+          <button class="assist-icon ready" id="hud-baba-btn" title="استدعاء بابا (E)">
+            <img id="hud-baba-img" src="assets/baba.png" alt="بابا" onerror="this.style.display='none'" />
+            <span class="assist-fallback" id="hud-baba-fallback">🛡️</span>
+            <div class="assist-cd-overlay hidden" id="hud-baba-cd">20</div>
+            <span class="assist-key">E</span>
+          </button>
+          <button class="assist-icon ready" id="hud-mama-btn" title="استدعاء ماما (R)">
+            <img id="hud-mama-img" src="assets/mama.png" alt="ماما" onerror="this.style.display='none'" />
+            <span class="assist-fallback" id="hud-mama-fallback">💖</span>
+            <div class="assist-cd-overlay hidden" id="hud-mama-cd">30</div>
+            <span class="assist-key">R</span>
+          </button>
+        </div>
       </div>
+
       <div class="hud-pill level-pill" id="level-name">الحديقة السحرية</div>
+
       <div class="hud-group">
         <button class="icon-btn hidden" id="switch-char-btn" title="تبديل الشخصية (Q)">👧🔄</button>
         <button class="icon-btn" id="char-toggle-btn" title="تغيير شكل الشخصية">🎭</button>
@@ -27,9 +45,15 @@
       </div>
     </header>
 
-    <!-- Boss Health Bar (Level 6) -->
+    <!-- Active Buffs (Shield / Speed) -->
+    <div id="status-badges" class="hidden">
+      <span class="status-badge shield-badge hidden" id="badge-shield">🛡️ درع ماما (<b id="shield-timer">5</b>)</span>
+      <span class="status-badge speed-badge hidden" id="badge-speed">⚡ سرعة خارقة (<b id="speed-timer">6</b>)</span>
+    </div>
+
+    <!-- Boss Health Bar (Levels 6 & 10) -->
     <div id="boss-hud" class="hidden">
-      <div class="boss-label">🐉 الوحش العملاق</div>
+      <div class="boss-label" id="boss-label">🐉 الوحش العملاق</div>
       <div class="boss-bar-bg">
         <div class="boss-bar-fill" id="boss-bar-fill"></div>
       </div>
@@ -50,8 +74,13 @@
         <div class="hero-preview-ring">
           <img id="preview-img" src="assets/hero.png" alt="البطلة" onerror="this.src='assets/photo.jpg'" />
         </div>
-        <h1>✨ مغامرة البطلة الصغيرة ✨</h1>
-        <p class="subtitle">استخدمي العصا السحرية 🪄، اجمعي النجوم، وخوضي المغامرة حتى عالم الـ 3D!</p>
+        <h1>✨ مغامرة سارة وعائشة ✨</h1>
+        <p class="subtitle">بمساعدة بابا وماما 🛡️💖 اجمعا النجوم واهزما التنين الجليدي!</p>
+
+        <div class="save-banner hidden" id="save-banner">
+          <span>💾 محفوظ: <b id="save-info"></b></span>
+          <button class="continue-chip" id="continue-btn">متابعة ▶</button>
+        </div>
 
         <div class="char-picker">
           <button class="picker-btn active" data-mode="cartoon" id="pick-cartoon">🎨 شخصية كرتونية</button>
@@ -62,16 +91,20 @@
           <button class="lvl-btn active" data-level="0">1️⃣ الحديقة</button>
           <button class="lvl-btn" data-level="1">2️⃣ الواحة</button>
           <button class="lvl-btn" data-level="2">3️⃣ الغيوم</button>
-          <button class="lvl-btn lvl-3d" data-level="3">4️⃣ عالم 3D 💎</button>
+          <button class="lvl-btn lvl-3d" data-level="3">4️⃣ الكريستال 3D 💎</button>
           <button class="lvl-btn lvl-aisha" data-level="4">5️⃣ لقاء عائشة 👧🦋</button>
           <button class="lvl-btn lvl-boss" data-level="5">6️⃣ الوحش العملاق 🐉</button>
+          <button class="lvl-btn lvl-candy" data-level="6">7️⃣ وادي الحلوى 🍭</button>
+          <button class="lvl-btn lvl-ocean" data-level="7">8️⃣ أعماق المحيط 🌊</button>
+          <button class="lvl-btn lvl-3d-night" data-level="8">9️⃣ الألعاب 3D 🎡</button>
+          <button class="lvl-btn lvl-ice" data-level="9">🔟 التنين الجليدي ❄️</button>
         </div>
 
         <button class="primary-btn" id="play-btn">ابدئي المغامرة! 🚀</button>
 
         <div class="controls-hint">
-          <span>💻 <b>الكمبيوتر:</b> الأسهم/WASD • <b>مسافة</b> للقفز • <b>F</b> للعصا 🪄 • <b>Q</b> لتبديل الشخصية 👧</span>
-          <span>📱 <b>الجوال:</b> استخدمي أزرار الحركة والقفز والسحر والتبديل على الشاشة</span>
+          <span>💻 <b>الكمبيوتر:</b> الأسهم/WASD • <b>مسافة</b> للقفز • <b>F</b> للسحر 🪄 • <b>Q</b> تبديل • <b>E</b> بابا 🛡️ • <b>R</b> ماما 💖</span>
+          <span>📱 <b>الجوال:</b> أزرار الحركة والقفز والسحر والتبديل وبابا وماما على الشاشة</span>
         </div>
       </div>
     </div>
@@ -93,8 +126,8 @@
     <div id="gameover-screen" class="overlay hidden">
       <div class="card win-card">
         <div class="trophy">💫</div>
-        <h2>لا بأس يا بطلة!</h2>
-        <p>حاولي مرة أخرى، أنتِ قادرة على الفوز!</p>
+        <h2>لا بأس يا سارة وعائشة!</h2>
+        <p id="gameover-msg">حاولتا بشجاعة، جربا مرة أخرى!</p>
         <button class="primary-btn" id="retry-btn">إعادة المحاولة 🔄</button>
       </div>
     </div>
@@ -109,10 +142,24 @@
           <button class="touch-btn" id="btn-right" aria-label="يمين">▶</button>
         </div>
       </div>
-      <div class="touch-right-group">
-        <button class="touch-btn switch-btn hidden" id="btn-switch" aria-label="تبديل الشخصية">🔄<small>تبديل</small></button>
-        <button class="touch-btn attack-btn" id="btn-attack" aria-label="العصا السحرية">🪄<small>سحر</small></button>
-        <button class="touch-btn jump-btn" id="btn-jump" aria-label="قفز">⬆<small>قفز</small></button>
+      <div class="touch-right-stack">
+        <div class="assist-touch-row">
+          <button class="touch-btn assist-touch-btn baba-touch" id="btn-baba" aria-label="استدعاء بابا">
+            🛡️
+            <small>بابا</small>
+            <span class="touch-cd hidden" id="btn-baba-cd"></span>
+          </button>
+          <button class="touch-btn assist-touch-btn mama-touch" id="btn-mama" aria-label="استدعاء ماما">
+            💖
+            <small>ماما</small>
+            <span class="touch-cd hidden" id="btn-mama-cd"></span>
+          </button>
+        </div>
+        <div class="touch-right-group">
+          <button class="touch-btn switch-btn hidden" id="btn-switch" aria-label="تبديل الشخصية">🔄<small>تبديل</small></button>
+          <button class="touch-btn attack-btn" id="btn-attack" aria-label="العصا السحرية">🪄<small>سحر</small></button>
+          <button class="touch-btn jump-btn" id="btn-jump" aria-label="قفز">⬆<small>قفز</small></button>
+        </div>
       </div>
     </div>
   </div>
