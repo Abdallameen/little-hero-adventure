@@ -180,6 +180,72 @@ const sfx = {
 };
 
 // =========================================================
+// Voice Speech for Baba & Mama (Real MP3 if added, or Arabic TTS)
+// =========================================================
+const voiceAudio = {
+  baba: new Audio('assets/baba_voice.mp3'),
+  mama: new Audio('assets/mama_voice.mp3')
+};
+voiceAudio.baba.preload = 'none';
+voiceAudio.mama.preload = 'none';
+
+function speakArabic(text, role) {
+  if (!soundEnabled) return;
+
+  // 1) Play custom real voice recording if available
+  const audio = voiceAudio[role];
+  if (audio) {
+    try {
+      audio.currentTime = 0;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => speakWithTTS(text, role));
+      }
+      return;
+    } catch (_) {}
+  }
+
+  speakWithTTS(text, role);
+}
+
+function speakWithTTS(text, role) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'ar-SA';
+    utter.volume = 1.0;
+
+    const voices = window.speechSynthesis.getVoices() || [];
+    const arVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ar'));
+
+    if (role === 'baba') {
+      // Pick male Arabic voice if available, otherwise deeper pitch
+      const maleVoice = arVoices.find((v) => /maged|naayf|hamza|tariq|omar|hamed|male|ar-sa/i.test(v.name));
+      if (maleVoice) utter.voice = maleVoice;
+      else if (arVoices[0]) utter.voice = arVoices[0];
+      utter.pitch = 0.78;
+      utter.rate = 0.92;
+    } else {
+      // Pick female Arabic voice if available, otherwise warm higher pitch
+      const femaleVoice = arVoices.find((v) => /laila|salma|zariyah|hoda|amina|mariam|female|ar-eg/i.test(v.name));
+      if (femaleVoice) utter.voice = femaleVoice;
+      else if (arVoices[0]) utter.voice = arVoices[0];
+      utter.pitch = 1.22;
+      utter.rate = 0.92;
+    }
+
+    window.speechSynthesis.speak(utter);
+  } catch (_) {}
+}
+
+// Preload browser voices early on mobile/desktop
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// =========================================================
 // Character Sprite Processing & Animation Synthesis
 // =========================================================
 const sprites = {
@@ -803,6 +869,7 @@ function summonBaba() {
   assist.shockwaveR = 10;
 
   sfx.baba();
+  speakArabic('سأساعدكما سارة وعائشة', 'baba');
   showToast('🛡️ بابا: "سأساعدكما سارة وعائشة" ⚡', 2600);
 
   if (is3DMode && window.Level3D) {
@@ -840,6 +907,7 @@ function summonMama() {
   // Heal +2 hearts!
   player.hearts = Math.min(player.maxHearts, player.hearts + 2);
   sfx.mama();
+  speakArabic('سارة وعائشة أحبكما', 'mama');
   updateHUD();
   showToast('💖 ماما: "سارة وعائشة أحبكما" (+٢ قلب + درع حماية!)', 3000);
   spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f472b6', 24, 5);
